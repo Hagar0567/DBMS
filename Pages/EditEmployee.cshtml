@@ -1,0 +1,86 @@
+﻿@page
+@model dashProject.Pages.EditEmployeeModel
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<form method="post">
+    <div class="section-box">
+        <h4 class="section-title">Personal Information</h4>
+        <div class="grid-2">
+            <div>
+                <label>SSN <span class="required-star">*</span></label>
+                <input asp-for="Ssn" type="text" class="input-field readonly-field" readonly />
+            </div>
+            <div>
+                <label>First Name <span class="required-star">*</span></label>
+                <input asp-for="Fname" type="text" class="input-field" required />
+            </div>
+            <div>
+                <label>Middle Initial</label>
+                <input asp-for="Minit" type="text" class="input-field" />
+            </div>
+            <div>
+                <label>Last Name <span class="required-star">*</span></label>
+                <input asp-for="Lname" type="text" class="input-field" required />
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <label>Email</label>
+                <input asp-for="Email" type="email" class="input-field" />
+            </div>
+            <div>
+                <label>Phone Number</label>
+                <input asp-for="PhoneNumber" type="text" class="input-field" />
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h4 class="section-title">Employment Details</h4>
+        <div class="grid-2">
+            <div>
+                <label>Role</label>
+                <input asp-for="Role" type="text" class="input-field" />
+            </div>
+            <div>
+                <label>Department</label>
+                <select asp-for="DeptId" class="select-field">
+                    <option value="">-- No Department --</option>
+                    @foreach (System.Data.DataRow row in Model.AllDepartments.Rows)
+                    {
+                        <option value="@row["dept_id"]">
+                            @row["dept_id"] - @row["specialization"]
+                        </option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label>Supervisor</label>
+                <select asp-for="SuperSsn" class="select-field">
+                    <option value="">-- No Supervisor --</option>
+                    @foreach (System.Data.DataRow row in Model.AllEmployees.Rows)
+                    {
+                        if (row["ssn"].ToString() != Model.Ssn)
+                        {
+                            <option value="@row["ssn"]">
+                                @row["Fname"] @row["Lname"] (@row["ssn"])
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="primary-btn">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a asp-page="/Employees" class="secondary-btn">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,91 @@
+﻿@page
+@model dashProject.Pages.ReportsModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<form method="get" class="filter-bar" style="background:#fff; padding:15px; border-radius:8px; display:flex; gap:20px; align-items:flex-end; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <div class="filter-col">
+        <label class="form-label">From Date</label>
+        <input asp-for="FilterFrom" class="form-control" type="date" />
+    </div>
+
+    <div class="filter-col">
+        <label class="form-label">To Date</label>
+        <input asp-for="FilterTo" class="form-control" type="date" />
+    </div>
+
+    <div>
+        <button type="submit" class="btn btn-warning">Apply Date Filter</button>
+    </div>
+</form>
+
+<br />
+
+<div class="charts-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+
+    <div class="chart-card" style="background:#fff; padding:20px; border-radius:8px;">
+        <h5 style="margin-bottom:15px; font-weight:bold; color:#333;">1. Task Status (Open vs Closed)</h5>
+        <div style="height:300px;">
+            <canvas id="chart1"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card" style="background:#fff; padding:20px; border-radius:8px;">
+        <h5 style="margin-bottom:15px; font-weight:bold; color:#333;">2. Tasks Per Department</h5>
+        <div style="height:300px;">
+            <canvas id="chart2"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card" style="background:#fff; padding:20px; border-radius:8px;">
+        <h5 style="margin-bottom:15px; font-weight:bold; color:#333;">3. Request Trends (Emails vs Office)</h5>
+        <div style="height:300px;">
+            <canvas id="chart3"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card" style="background:#fff; padding:20px; border-radius:8px;">
+        <h5 style="margin-bottom:15px; font-weight:bold; color:#333;">4. Email Processing (Spam/Assigned/Unread)</h5>
+        <div style="height:300px;">
+            <canvas id="chart4"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // 1. Get Data from Model
+            const data1 = @Html.Raw(Model.Chart1_TaskStatusJson ?? "null");
+            const data2 = @Html.Raw(Model.Chart2_TasksDeptJson ?? "null");
+            const data3 = @Html.Raw(Model.Chart3_RequestVolumeJson ?? "null");
+            const data4 = @Html.Raw(Model.Chart4_EmailBreakdownJson ?? "null");
+
+            // 2. Generic Render Function
+            function renderChart(id, type, data) {
+                const ctx = document.getElementById(id);
+                if (ctx && data) {
+                    new Chart(ctx, {
+                        type: type,
+                        data: data,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom' } }
+                        }
+                    });
+                }
+            }
+
+            // 3. Render all 4
+            renderChart('chart1', 'pie', data1);
+            renderChart('chart2', 'bar', data2);
+            renderChart('chart3', 'line', data3);
+            renderChart('chart4', 'doughnut', data4);
+        });
+    </script>
+}

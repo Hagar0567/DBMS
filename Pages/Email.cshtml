@@ -1,0 +1,221 @@
+﻿@page
+@model dashProject.Pages.EmailModel
+@using System.Data
+
+@{
+    ViewData["Title"] = "Email Management";
+}
+
+<style>
+    /* Custom Email Page Styles */
+    .email-container {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 24px;
+        margin-top: 20px; /* spacing from top navbar */
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 6px 16px rgba(0,0,0,.08);
+    }
+
+    .email-container h2 {
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .divider {
+        height: 3px;
+        background: #ffc107;
+        margin-bottom: 20px;
+        border-radius: 3px;
+    }
+
+    .email-container table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .email-container th, 
+    .email-container td {
+        padding: 14px;
+        border-bottom: 1px solid #eee;
+        text-align: left;
+    }
+
+    .email-container tr:hover {
+        background: #f9f9f9;
+        cursor: pointer;
+    }
+
+    .email-status-unread {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .email-status-read {
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .action-button {
+        width: 100%;
+        padding: 12px;
+        background: #ffc107;
+        border: none;
+        font-weight: 700;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 10px;
+    }
+
+    .action-button:hover {
+        background: #e0aa06;
+    }
+
+    .preview-label {
+        font-weight: 700;
+    }
+</style>
+
+<div class="email-container">
+
+    <!-- EMAIL LIST -->
+    <div class="card">
+        <h2>Email Management</h2>
+        <div class="divider"></div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow r in Model.Emails.Rows)
+                {
+                    <tr onclick="selectEmail(
+                        '@r["email_id"]',
+                        '@r["sender_email"]',
+                        '@r["subject"]',
+                        '@Convert.ToDateTime(r["date"]).ToShortDateString()',
+                        `@r["body"]`
+                    )">
+                        <td>@r["sender_email"]</td>
+                        <td>@r["subject"]</td>
+                        <td>@Convert.ToDateTime(r["date"]).ToShortDateString()</td>
+                        <td class="@(r["status"].ToString() == "Unread" ? "email-status-unread" : "email-status-read")">
+                            @r["status"]
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <form method="post" asp-page-handler="ConvertToTask">
+            <input type="hidden" id="convertEmailId" name="Id" />
+            <button class="action-button">Convert to Task</button>
+        </form>
+
+        <form method="post" asp-page-handler="AttachToTask">
+            <input type="hidden" id="attachEmailId" name="Id" />
+            <button class="action-button">Attach to Task</button>
+        </form>
+    </div>
+
+    <!-- EMAIL PREVIEW -->
+    <div class="card">
+        <h2>Email Preview</h2>
+        <div class="divider"></div>
+
+        <p><span class="preview-label">From:</span> <span id="pFrom">—</span></p>
+        <p><span class="preview-label">Subject:</span> <span id="pSubject">—</span></p>
+        <p><span class="preview-label">Date:</span> <span id="pDate">—</span></p>
+
+        <hr />
+
+        <div id="emailPreviewContent" style="display:none;">
+            <p id="pBody">Select an email to preview</p>
+            
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button type="button" class="action-button" onclick="markAsRead()" style="background:#28a745; color:#fff;">Mark as Read</button>
+                <button type="button" class="action-button" onclick="markAsUnread()" style="background:#dc3545; color:#fff;">Mark as Unread</button>
+            </div>
+        </div>
+        <p id="pPlaceholder">Select an email to preview</p>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        let currentEmailId = 0;
+        let currentRow = null;
+
+        function selectEmail(Id, from, subject, date, body) {
+            currentEmailId = Id;
+            currentRow = event.currentTarget.closest('tr');
+
+            // Set hidden inputs
+            document.getElementById("convertEmailId").value = Id;
+            document.getElementById("attachEmailId").value = Id;
+
+            // Preview
+            document.getElementById("pFrom").innerText = from;
+            document.getElementById("pSubject").innerText = subject;
+            document.getElementById("pDate").innerText = date;
+            document.getElementById("pBody").innerText = body;
+
+            // Show content
+            document.getElementById("emailPreviewContent").style.display = "block";
+            document.getElementById("pPlaceholder").style.display = "none";
+
+            // 🔥 Auto-mark as Read on view
+            markAsRead();
+        }
+
+        function markAsRead() {
+            if (!currentEmailId) return;
+
+            fetch('?handler=MarkAsRead', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.getElementsByName('__RequestVerificationToken')[0].value
+                },
+                body: `id=${currentEmailId}`
+            }).then(() => {
+                if (currentRow) {
+                    const statusCell = currentRow.cells[3];
+                    statusCell.innerText = 'Read';
+                    statusCell.className = 'email-status-read';
+                }
+            });
+        }
+
+        function markAsUnread() {
+            if (!currentEmailId) return;
+
+            fetch('?handler=MarkAsUnread', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.getElementsByName('__RequestVerificationToken')[0].value
+                },
+                body: `id=${currentEmailId}`
+            }).then(() => {
+                if (currentRow) {
+                    const statusCell = currentRow.cells[3];
+                    statusCell.innerText = 'Unread';
+                    statusCell.className = 'email-status-unread';
+                }
+            });
+        }
+    </script>
+}

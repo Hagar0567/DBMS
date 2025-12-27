@@ -1,0 +1,131 @@
+﻿@page
+@model dashProject.Pages.EmployeesModel
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<!-- Search Employee by SSN -->
+<div class="section-box">
+    <h4 class="section-title">Search Employee by SSN</h4>
+    <form method="get">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" name="searchSsn" placeholder="Enter SSN" class="input-field" value="@Model.SearchSsn" />
+            <button type="submit" class="primary-btn">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchSsn))
+            {
+                <a asp-page="/Employees" class="secondary-btn">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SearchSsn))
+    {
+        @if (Model.SearchResult != null && Model.SearchResult.Rows.Count > 0)
+        {
+            <div style="margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-radius: 4px; border-left: 4px solid #4caf50;">
+                <h5 style="color: #2e7d32; margin-bottom: 10px;">Search Result:</h5>
+                <table style="width: 100%; background: white; border-radius: 4px;">
+                    <thead>
+                        <tr>
+                            <th>SSN</th>
+                            <th>First Name</th>
+                            <th>Middle Initial</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.SearchResult.Rows)
+                        {
+                            <tr>
+                                <td>@row["ssn"]</td>
+                                <td>@row["Fname"]</td>
+                                <td>@row["Minit"]</td>
+                                <td>@row["Lname"]</td>
+                                <td>@row["email"]</td>
+                                <td>@row["phone_number"]</td>
+                                <td>@row["role"]</td>
+                                <td>
+                                    <a asp-page="/EditEmployee" asp-route-ssn="@row["ssn"]" class="action-btn">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-ssn="@row["ssn"]" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                        <button type="submit" class="action-btn">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div style="margin-top: 20px; padding: 15px; background-color: #fff3cd; border-radius: 4px; border-left: 4px solid #ffc107;">
+                <p style="margin: 0; color: #856404;">No employee found with SSN: <strong>@Model.SearchSsn</strong></p>
+            </div>
+        }
+    }
+</div>
+
+<!-- Add New Employee Button -->
+<div style="margin-bottom: 25px;">
+    <a asp-page="/AddEmployee" class="primary-btn" style="text-decoration: none; display: inline-block;">
+        <i class="fas fa-plus"></i> Add New Employee
+    </a>
+</div>
+
+<!-- Employee List -->
+<div class="section-box">
+    <h4 class="section-title">All Employees</h4>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>SSN</th>
+                    <th>First Name</th>
+                    <th>Middle Initial</th>
+                    <th>Last Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Dept ID</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.dt != null && Model.dt.Rows.Count > 0)
+                {
+                    @foreach (System.Data.DataRow row in Model.dt.Rows)
+                    {
+                        <tr>
+                            <td>@row["ssn"]</td>
+                            <td>@row["Fname"]</td>
+                            <td>@row["Minit"]</td>
+                            <td>@row["Lname"]</td>
+                            <td>@row["email"]</td>
+                            <td>@row["phone_number"]</td>
+                            <td>@row["role"]</td>
+                            <td>@row["dept_id"]</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-page="/EditEmployee" asp-route-ssn="@row["ssn"]" class="action-btn">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-ssn="@row["ssn"]" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                        <button type="submit" class="action-btn">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #666;">No employees found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,123 @@
+﻿@page
+@model dashProject.Pages.Clients.IndexModel
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<!-- Search Client -->
+<div class="section-box">
+    <h4 class="section-title">Search Client</h4>
+    <form method="get">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" name="searchTerm" placeholder="Enter SSN, Name, or Email" class="input-field" value="@Model.SearchTerm" />
+            <button type="submit" class="primary-btn">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <a asp-page="/Clients" class="secondary-btn">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+    {
+        @if (Model.SearchResult != null && Model.SearchResult.Rows.Count > 0)
+        {
+            <div style="margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-radius: 4px; border-left: 4px solid #4caf50;">
+                <h5 style="color: #2e7d32; margin-bottom: 10px;">Search Result:</h5>
+                <table style="width: 100%; background: white; border-radius: 4px;">
+                    <thead>
+                        <tr>
+                            <th>SSN</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone Number</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow client in Model.SearchResult.Rows)
+                        {
+                            <tr>
+                                <td>@client["ssn"]</td>
+                                <td>@client["name"]</td>
+                                <td>@client["email"]</td>
+                                <td>@client["phone_number"]</td>
+                                <td>@client["address"]</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a asp-page="/Clients/Edit" asp-route-ssn="@client["ssn"]" class="action-btn">Edit</a>
+                                        <form method="post" asp-page-handler="Delete" asp-route-ssn="@client["ssn"]" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this client?');">
+                                            <button type="submit" class="action-btn">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div style="margin-top: 20px; padding: 15px; background-color: #fff3cd; border-radius: 4px; border-left: 4px solid #ffc107;">
+                <p style="margin: 0; color: #856404;">No client found matching: <strong>@Model.SearchTerm</strong></p>
+            </div>
+        }
+    }
+</div>
+
+<!-- Add New Client Button -->
+<div style="margin-bottom: 25px;">
+    <a asp-page="/AddClient" class="primary-btn" style="text-decoration: none; display: inline-block;">
+        <i class="fas fa-plus"></i> Add New Client
+    </a>
+</div>
+
+<!-- All Clients -->
+<div class="section-box">
+    <h4 class="section-title">All Clients</h4>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>SSN</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone Number</th>
+                    <th>Address</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Clients != null && Model.Clients.Rows.Count > 0)
+                {
+                    @foreach (System.Data.DataRow client in Model.Clients.Rows)
+                    {
+                        <tr>
+                            <td>@client["ssn"]</td>
+                            <td>@client["name"]</td>
+                            <td>@client["email"]</td>
+                            <td>@client["phone_number"]</td>
+                            <td>@client["address"]</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-page="/EditClient" asp-route-ssn="@client["ssn"]" class="action-btn">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-ssn="@client["ssn"]" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this client?');">
+                                        <button type="submit" class="action-btn">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #666;">No clients found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+﻿@page "{docId:int}"
+@model dashProject.Pages.DocumentDetailsModel
+@{
+    ViewData["Title"] = "Document Details";
+}
+
+<h3>Document Details</h3>
+
+<div>
+    <p><strong>Title:</strong> @Model.Title</p>
+    <p><strong>Content:</strong> @Model.Content</p>
+    <p><strong>Owning Department:</strong> @Model.DeptName</p>
+    <p><strong>Submitting Employee:</strong> @Model.EmpName</p>
+    <p><strong>Submission Date:</strong> @Model.SubmissionDate</p>
+</div>
+
+<a asp-page="/Documents">Back to Documents</a>
